@@ -15,7 +15,6 @@ A wheeled agricultural robot can encounter different ground conditions beneath d
 Aevora explores that subsystem: estimate wheel-ground grip from robot observations, track uncertainty, and use those estimates when recommending traction-aware actions.
 
 ## What Aevora currently does
-
 - Maintains per-wheel grip estimates.
 - Represents grip uncertainty and joint covariance.
 - Fuses IMU, GPS (when available) and wheel-odometry information for longitudinal speed estimation.
@@ -43,19 +42,19 @@ flowchart TD
 
 The robot manufacturer retains responsibility for command validation, motor control, emergency stop, and all hardware safety functions. The embedded agent is intended for local use in a control application; the HTTP API is for integration, session management, telemetry and testing, not as a hard real-time motor-control bus.
 
-## Initial simulation evidence
+## Updated simulation evidence
 
-In a 12-second, 10-seed noisy simulation of a rover crossing a five-metre left-wheel mud patch on an 8.6-degree uphill slope, Aevora was compared with a pass-through controller and a rule-based slip-threshold controller.
+In a 12-second, 30-seed noisy simulation of a rover crossing a five-metre left-wheel mud patch on an approximately 8.6-degree uphill slope, Aevora was compared with a pass-through controller and a rule-based slip-threshold controller. Values below are mean ± sample standard deviation across 30 noisy runs.
 
 | Controller | Mean distance in 12 s | Mean of per-run peak mud slip | Mean mud-slip metric | Mean total-run slip energy |
 |---|---:|---:|---:|---:|
-| Naive pass-through | 22.327 m | 0.534 | 0.384 | 166.66 J |
-| Rule-based traction control | 21.780 m | 0.231 | 0.182 | 74.79 J |
-| **Aevora** | **21.254 m** | **0.184** | **0.135** | **65.18 J** |
+| Naive pass-through | 22.328 ± 0.016 m | 0.534 ± 0.003 | 0.384 ± 0.003 | 166.63 ± 1.99 J |
+| Rule-based traction control | 21.839 ± 0.297 m | 0.230 ± 0.010 | 0.178 ± 0.010 | 73.94 ± 2.23 J |
+| **Aevora** | **21.249 ± 0.442 m** | **0.179 ± 0.013** | **0.132 ± 0.008** | **64.72 ± 1.56 J** |
 
-Against the rule-based controller in this particular simulation, Aevora's mean mud-slip metric was about **26% lower**, and its mean peak-slip metric was about **21% lower**. Aevora travelled about **2.4% less distance**. These are simulation results, not physical-world performance claims.
+Against the rule-based controller in this particular simulation, Aevora's mean mud-slip metric was approximately **25.7% lower**, and its mean per-run peak-slip metric was approximately **21.9% lower**. Its total-run slip-energy metric was approximately **12.5% lower**. Aevora travelled approximately **2.7% less distance** and took approximately **3.7% longer** to reach the mud-patch exit threshold. These results demonstrate a simulated traction-versus-progress trade-off, not physical-world performance.
 
-Read the full [benchmark report](docs/BENCHMARK_REPORT.md) for scenario definitions, metric caveats, and limitations.
+The 30-seed evaluation comprised 90 noisy runs plus three deterministic, noise-free reference runs. See the [full benchmark report](docs/BENCHMARK_REPORT.md) for the scenario, standard deviations, deterministic references, metric definitions and limitations.
 
 ## Demonstration
 
@@ -85,7 +84,6 @@ The most relevant initial use case is a wheeled robot with access to wheel-speed
 See [the evaluation programme](docs/EVALUATION_PROGRAMME.md). For now, use the repository's public discussion/contact route once enabled. **Do not post API keys, credentials, private logs, proprietary designs or confidential sensor datasets in public issues.**
 
 ## Current limitations
-
 - Simulation only; no physical rover validation.
 - The simulator models one-dimensional longitudinal dynamics. It does not model yaw, steering, lateral slip, load transfer or sinking/digging-in.
 - Grip estimates can be confounded with tyre stiffness; the current estimate is not a calibrated universal friction measurement.
